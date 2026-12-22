@@ -1,62 +1,85 @@
-import type { Lang, Localized } from "@/lib/types";
+export type Lang = "ja" | "en";
 
-/** Resolve a Localized value to a plain string for the given language. */
-export function pick(value: Localized | null | undefined, lang: Lang): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
-  return value[lang] ?? value.ja ?? value.en ?? "";
-}
-
-/** "YYYY-MM" -> "YYYY.MM" */
-export function ym(s: string | null | undefined): string {
-  if (!s) return "";
-  const [y, m] = s.split("-");
-  return `${y}.${m}`;
-}
+/** A plain string (same in both languages) or a { ja, en } pair. */
+export type L = string | { ja: string; en: string };
 
 export const LANG_COOKIE = "lang";
 
-/**
- * The drawing set. Titles stay English in both languages (they are drawing
- * labels); only the sub-label and preview switch.
- */
-export const SHEETS = [
-  { key: "now", href: "/now", title: "In progress", sub: { en: "NOW", ja: "いま" }, preview: { en: "What I am building this quarter.", ja: "いま取り組んでいること。" }, flag: "★ LIVE" },
-  { key: "career", href: "/career", title: "Elevation", sub: { en: "CAREER", ja: "経歴" }, preview: { en: "Retail sales → full-stack engineering.", ja: "営業 → フルスタックエンジニア。" }, flag: "" },
-  { key: "works", href: "/works", title: "Figures", sub: { en: "WORKS", ja: "制作物" }, preview: { en: "PLATE, ReSwing, ReSurf, Morning Bytes, Karada Log.", ja: "PLATE・ReSwing・ReSurf・Morning Bytes・からだログ。" }, flag: "" },
-  { key: "writing", href: "/writing", title: "Notes", sub: { en: "WRITING", ja: "書いたもの" }, preview: { en: "Articles on Zenn.", ja: "Zenn の記事。" }, flag: "" },
-  { key: "reading", href: "/reading", title: "Materials", sub: { en: "READING", ja: "読んでいるもの" }, preview: { en: "Books I have read.", ja: "読んできた本。" }, flag: "" },
-  { key: "interests", href: "/interests", title: "Details", sub: { en: "INTERESTS", ja: "趣味・関心" }, preview: { en: "Surf, lift, golf, coffee.", ja: "サーフィン・筋トレ・ゴルフ・コーヒー。" }, flag: "" },
-  { key: "contact", href: "/contact", title: "Contact", sub: { en: "CONTACT", ja: "連絡" }, preview: { en: "Contract work, chats, shop talk.", ja: "業務委託・カジュアル面談など。" }, flag: "" },
-] as const;
-
-export type SheetKey = (typeof SHEETS)[number]["key"];
-
-export const NAV_KEYS: SheetKey[] = ["career", "works", "writing", "reading", "interests", "contact"];
-
-/** Total sheet count including home, e.g. "08". */
-export const SHEET_TOTAL = String(SHEETS.length + 1).padStart(2, "0");
-
-/** "02" for index 0 (home is sheet 01). */
-export function sheetNo(key: SheetKey): string {
-  return String(SHEETS.findIndex((s) => s.key === key) + 2).padStart(2, "0");
+export function pick(value: L | null | undefined, lang: Lang): string {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+  return value[lang] ?? value.ja;
 }
 
-export const translations = {
-  en: {
-    matSub: "WHAT I READ",
-    contact: "Contract work, casual chats, or just talking shop — all welcome.",
-    tags: { ft: "FULL-TIME", side: "CONTRACT", now: "CURRENT", sales: "FULL-TIME" },
-    scope: "SCOPE",
-    screenshot: "SCREENSHOT",
+/** Labels used by the page chrome (not by the content files). */
+export const ui = {
+  nav: {
+    career: { ja: "経歴", en: "Career" },
+    tech: { ja: "技術", en: "Tech" },
+    output: { ja: "アウトプット", en: "Output" },
+    story: { ja: "生い立ち", en: "Story" },
+    books: { ja: "本", en: "Books" },
+    hobby: { ja: "趣味", en: "Hobbies" },
   },
-  ja: {
-    matSub: "読んでいるもの",
-    contact: "業務委託のご相談、カジュアル面談、技術の雑談、いずれも歓迎です。",
-    tags: { ft: "正社員", side: "業務委託", now: "現在", sales: "正社員" },
-    scope: "業務内容",
-    screenshot: "SCREENSHOT",
+  toTop: { ja: "tez トップへ", en: "tez, back to top" },
+  langSwitch: { ja: "表示言語", en: "Language" },
+  career: {
+    title: { ja: "経歴", en: "Career" },
+    lead: { ja: "帯を押すと、その仕事の中身に飛びます。", en: "Click a bar to jump to that role." },
+    now: { ja: "現在", en: "Now" },
+    fullTime: { ja: "正社員", en: "Full-time" },
+    contract: { ja: "業務委託", en: "Contract" },
+    more: { ja: "やったことを見る", en: "What I did" },
+    less: { ja: "閉じる", en: "Close" },
   },
-} as const satisfies Record<Lang, Record<string, unknown>>;
+  tech: {
+    title: { ja: "使ってきた技術", en: "Tech I've used" },
+    personal: { ja: "個人開発", en: "Personal projects" },
+  },
+  output: {
+    title: { ja: "アウトプット", en: "Output" },
+    more: { ja: "もっと見る（あと{n}件）", en: "Show more ({n} left)" },
+    read: { ja: "読む", en: "Read" },
+  },
+  story: {
+    region: { ja: "生い立ち。横にスクロールできます", en: "My story. Scrolls sideways" },
+    prev: { ja: "前の章へ", en: "Previous chapter" },
+    next: { ja: "次の章へ", en: "Next chapter" },
+    lesson: { ja: "学び", en: "Lesson" },
+    back: { ja: "経歴をもう一度見る", en: "Back to my career" },
+  },
+  books: {
+    title: { ja: "読んだ本", en: "Books I've read" },
+    total: { ja: "ぜんぶで{n}冊", en: "{n} books in all" },
+    shelf: { ja: "本棚", en: "Bookshelf" },
+  },
+  hobby: {
+    title: { ja: "趣味", en: "Hobbies" },
+    play: { ja: "{name}の絵を動かす", en: "Animate {name}" },
+    pressToLift: { ja: "押すと上げる", en: "Click to lift" },
+    lifted: { ja: "{n}回 上げた", en: "{n} reps" },
+  },
+  travel: {
+    title: { ja: "旅行", en: "Travel" },
+    world: { ja: "海外", en: "World" },
+    japan: { ja: "日本", en: "Japan" },
+    map: { ja: "旅行の地図", en: "Travel map" },
+    places: { ja: "の国と地域", en: " countries & regions" },
+    prefs: { ja: " / 47 都道府県", en: " / 47 prefectures" },
+    went: { ja: "行った", en: "Visited" },
+    lived: { ja: "住んでいた", en: "Lived" },
+    notYet: { ja: "まだ", en: "Not yet" },
+    introTitle: { ja: "国を押すと、e が飛んでいきます。", en: "Click a country and e flies there." },
+    introBody: {
+      ja: "青は行った国、黄色は住んでいた国。行った国には、それぞれのエピソードがあります。",
+      en: "Blue is somewhere I've been, yellow is where I lived. Each one has a story.",
+    },
+    notVisited: { ja: "まだ行っていません。行ったら、ここにエピソードを書きます。", en: "Not yet. When I go, the story goes here." },
+    jpHint: { ja: "タイルを押すと、e がそこへ跳んでいきます。", en: "Click a tile and e hops there." },
+  },
+  links: { resume: { ja: "履歴書 (PDF)", en: "Résumé (PDF)" } },
+} as const;
 
-export type Translations = (typeof translations)[Lang];
+export function fill(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+}

@@ -1,41 +1,26 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Geist, Geist_Mono, Zen_Kaku_Gothic_New } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource/zen-kaku-gothic-new/500.css";
+import "@fontsource/zen-kaku-gothic-new/700.css";
+import "@fontsource/zen-kaku-gothic-new/900.css";
 import "./globals.css";
-import profile from "@/data/profile";
-import { LANG_COOKIE, pick } from "@/lib/i18n";
-import type { Lang } from "@/lib/types";
-import { LangProvider } from "@/components/LangContext";
-import Nav from "@/components/site/Nav";
-import Footer from "@/components/site/Footer";
-
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"], weight: ["300", "400", "500"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400", "500"] });
-const zenKaku = Zen_Kaku_Gothic_New({ variable: "--font-zen-kaku", subsets: ["latin"], weight: ["400", "500"] });
-
-const siteName = `${profile.meta.name.en} / ${profile.meta.name.ja}`;
-const lead = pick(profile.meta.lead, "en");
+import { profile } from "@/content/profile";
+import { LANG_COOKIE, pick, type Lang } from "@/lib/i18n";
+import { LangProvider } from "@/components/lang";
 
 export const metadata: Metadata = {
-  title: { default: `${siteName} — ${pick(profile.meta.role, "en")}`, template: `%s — ${profile.meta.name.en}` },
-  description: lead,
-  openGraph: { title: siteName, description: lead, type: "profile" },
+  title: `tez — ${pick(profile.name, "ja")} / ${pick(profile.name, "en")}`,
+  description: pick(profile.description, "ja"),
+  openGraph: { title: `tez — ${pick(profile.name, "en")}`, description: pick(profile.description, "en"), type: "profile" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const cookieLang = (await cookies()).get(LANG_COOKIE)?.value;
-  const lang: Lang = cookieLang === "ja" ? "ja" : "en";
-
+  const lang: Lang = (await cookies()).get(LANG_COOKIE)?.value === "en" ? "en" : "ja";
   return (
-    <html lang={lang} className={`${geist.variable} ${geistMono.variable} ${zenKaku.variable}`}>
+    <html lang={lang}>
       <body>
-        <LangProvider defaultLang={lang}>
-          <Nav />
-          <main className="container">
-            {children}
-            <Footer />
-          </main>
-        </LangProvider>
+        <LangProvider initial={lang}>{children}</LangProvider>
       </body>
     </html>
   );
