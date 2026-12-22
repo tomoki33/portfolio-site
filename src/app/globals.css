@@ -1404,7 +1404,15 @@ section[id] {
 .big-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px 48px;
+  justify-content: center;
+  gap: 28px 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.links-foot {
+  margin: 64px 0 0;
+  font-size: 14px;
+  text-align: center;
 }
 .big-link {
   display: flex;
@@ -1507,5 +1515,26 @@ section[id] {
   }
   .fly {
     transform: translate(8vw, 0);
+  }
+}
+
+/* link section on phones (after the base rules so it wins) */
+@media (max-width: 860px) {
+  .big-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    gap: 22px 28px;
+  }
+  .big-links > :last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .big-link {
+    font-size: 20px;
+  }
+  .big-link > span {
+    width: 60px;
+    height: 60px;
   }
 }

@@ -27,7 +27,7 @@ export default function Links() {
           {t(ui.links.resume)}
         </a>
       </div>
-      <p style={{ margin: "56px 0 0", fontSize: 14 }}>© {YEAR} {t(profile.name)}</p>
+      <p className="links-foot">© {YEAR} {t(profile.name)}</p>
     </section>
   );
 }

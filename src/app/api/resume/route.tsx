@@ -31,8 +31,6 @@ const MUTED = "#4A5590";
 const s = StyleSheet.create({
   page: { fontFamily: "M PLUS 1p", fontSize: 9.5, lineHeight: 1.7, color: NAVY, padding: "0 0 52" },
   band: { backgroundColor: BLUE, color: "#FFFFFF", padding: "30 44 24", marginBottom: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
-  logo: { fontSize: 44, fontWeight: 700, lineHeight: 1, letterSpacing: -2 },
-  logoE: { color: LIME },
   kicker: { fontSize: 9, letterSpacing: 2, color: LIME, marginBottom: 4 },
   name: { fontSize: 22, fontWeight: 700, lineHeight: 1.3 },
   meta: { fontSize: 9, lineHeight: 1.5, marginTop: 4 },
@@ -115,9 +113,6 @@ function ResumeDocument({ lang }: { lang: Lang }) {
               ))}
             </View>
           </View>
-          <Text style={s.logo}>
-            t<Text style={s.logoE}>e</Text>z
-          </Text>
         </View>
 
         <View style={s.body}>
@@ -189,7 +184,7 @@ function ResumeDocument({ lang }: { lang: Lang }) {
 
         <View style={s.footer} fixed>
           <Text>
-            {p(profile.name)} · tez
+            {p(profile.name)}
           </Text>
           <Text render={({ pageNumber, totalPages }) => `${p(T.doc)} · ${today} · ${pageNumber} / ${totalPages}`} />
         </View>
