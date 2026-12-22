@@ -1,29 +1,48 @@
-# portfolio-site
+# tez — portfolio
 
-宮澤知輝の自己紹介サイト。Next.js (App Router) + TypeScript。
-
-デザインは "Blueprint"（図面セット）。ページは 01〜09 の番号つき「シート」で、`/`（Index）・`/now`・`/career`・`/works`・`/writing`・`/reading`・`/values`・`/interests`・`/contact`。EN（既定）/ JA は `lang` Cookie で保持。`/writing` は Zenn の RSS から自動取得（1時間キャッシュ）。
-
-## 編集するのはここだけ
-
-**`src/data/profile.ts`** — 名前・経歴・スキル・制作物・Zenn 記事・読書メモなど、サイトと職務経歴書 PDF の両方がこの 1 ファイルを参照している。ここを編集するだけで両方が更新される。
-
-- `works`（制作物）は `problem` → `approach` がキャプションになる。スクリーンショットは `public/works/` に置いて `image` に指定。
-- `reading` は `placeholder: true` の枠が入っている。埋めるときは `placeholder` を消して `title` / `note` / `url` / `coverUrl` を書く。
-- `hobbies` の `specs[].value` を埋めると Details シートの「—」が置き換わる。`values` の3項目は下書き。
-
-## 職務経歴書 PDF
-
-ヘッダーの「職務経歴書」ボタンと `/api/resume` は `src/data/profile.ts` から PDF を毎回その場で生成する（`src/app/api/resume/route.tsx`, `@react-pdf/renderer` 使用）。データを更新するだけで PDF も最新化される。
-
-## 開発
+宮澤 知輝 (Tomoki Miyazawa) の自己紹介サイト。Next.js 16 / React 19 の1ページ構成です。
 
 ```bash
-npm run dev      # 開発サーバー (http://localhost:3000)
-npm run build    # 本番ビルド
-npm run start    # 本番サーバー起動
+npm ci
+npm run dev   # http://localhost:3000
 ```
 
-## デプロイ
+## 中身の更新
 
-Vercel へのデプロイを想定。`vercel` CLI でリンクしてデプロイするか、GitHub リポジトリを作成して Vercel と連携する。
+文章やデータはすべて `src/content/` にあります。コンポーネントを触らずに追加できます。各ファイルは日本語・英語を `{ ja, en }` で持ちます（片方だけの文字列でも可）。
+
+| 追加したいもの | ファイル |
+| --- | --- |
+| 経歴（新しい会社は配列の先頭へ） | `src/content/career.ts` |
+| 使ってきた技術 | `src/content/tech.ts` |
+| 登壇資料・会社ブログなど | `src/content/outputs.ts` |
+| 読んだ本 | `src/content/books.ts` |
+| 生い立ち | `src/content/story.ts` |
+| 趣味 | `src/content/hobbies.ts` |
+| 旅行（国・都道府県） | `src/content/travel.ts` |
+| 名前・リンク・学歴・資格 | `src/content/profile.ts` |
+
+### アウトプット
+
+Zenn の記事は `zenn.dev/api/articles?username=tomoki33` から全件を自動で取得し、1時間ごとに更新します（`src/lib/outputs.ts`）。Zenn 以外は `outputs.ts` に1行足すだけで、日付順に混ざって並びます。
+
+```ts
+{ date: "2027-02-10", title: "登壇タイトル", url: "https://speakerdeck.com/…", kind: { ja: "登壇", en: "Talk" }, art: "talk" },
+```
+
+Zenn に繋がらない環境で動かすときは、API の JSON を保存して `ZENN_FIXTURE=/path/to/zenn.json npm run dev` と指定できます。
+
+## 機能
+
+- 日本語 / English 切り替え（ヘッダー右上。選択は cookie `lang` に保存）
+- 履歴書 PDF: `/api/resume`（`?lang=en` で英語版）。内容は `src/content/` から生成
+- 旧ページ（`/career` `/works` `/writing` `/reading` `/interests` `/contact` など）はトップの該当セクションへリダイレクト
+- `prefers-reduced-motion` のときはアニメーションを止めます
+
+## チェック
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```

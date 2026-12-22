@@ -1,18 +1,11 @@
 import path from "node:path";
-import {
-  Document,
-  Font,
-  Page,
-  StyleSheet,
-  Text,
-  View,
-  renderToBuffer,
-} from "@react-pdf/renderer";
-import profile from "@/data/profile";
-import { pick } from "@/lib/i18n";
+import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { career } from "@/content/career";
+import { certifications, education, links, profile } from "@/content/profile";
+import { techGroups } from "@/content/tech";
+import { pick, type L, type Lang } from "@/lib/i18n";
 
-// PDF generation needs Node's filesystem (to load the embedded font) and
-// isn't edge-compatible.
+// PDF generation needs Node's filesystem (to load the embedded font).
 export const runtime = "nodejs";
 
 Font.register({
@@ -22,330 +15,200 @@ Font.register({
     { src: path.join(process.cwd(), "src/assets/fonts/MPLUS1p-Bold.ttf"), fontWeight: 700 },
   ],
 });
-// react-pdf's line breaker segments text by Unicode script (kanji / kana /
-// Latin all count as different "runs"), and treats almost every run
-// boundary as a hyphenation point when there's no ASCII space to break at
-// instead — exactly the normal shape of Japanese prose. Registering a
-// no-op hyphenation callback stops it from *also* splitting long English
-// words, but the run-boundary hyphens are a separate, known limitation of
-// the library's CJK line-breaking (see `zw()` below for the mitigation);
-// they don't affect the document's content, only an occasional trailing
-// "-" at a wrapped line.
+// react-pdf treats every script change in Japanese text as a hyphenation point.
+// A no-op callback plus zero-width spaces gives it clean break points instead.
 Font.registerHyphenationCallback((word) => [word]);
-// Zero-width spaces between every character give the line breaker a free
-// (non-hyphenated) break opportunity at each position, which it prefers
-// over the hyphenated ones in most cases and noticeably improves line
-// fill. Apply to any prose field long enough to wrap.
-const ZWSP = String.fromCharCode(0x200b); // U+200B zero-width space
-function zw(text: string): string {
-  return Array.from(text).join(ZWSP);
-}
+const ZWSP = String.fromCharCode(0x200b);
+const zw = (text: string) => Array.from(text).join(ZWSP);
 
-const ACCENT = "#7d5411";
-const ACCENT_LINE = "#b68235";
-const TEXT = "#201f1d";
-const NEUTRAL_600 = "#7d7979";
-const NEUTRAL_700 = "#605d5d";
-const NEUTRAL_800 = "#444141";
-const DIVIDER = "#d9d6d6";
+// The site's colours.
+const BLUE = "#2A4BFF";
+const NAVY = "#0B1240";
+const LIME = "#D9F85A";
+const MIST = "#DFE5FF";
+const MUTED = "#4A5590";
 
-const styles = StyleSheet.create({
-  page: {
-    fontFamily: "M PLUS 1p",
-    fontSize: 9.5,
-    lineHeight: 1.7,
-    color: TEXT,
-    padding: "56 50 46",
-  },
-  header: {
-    borderBottom: `1.5 solid ${TEXT}`,
-    paddingBottom: 10,
-    marginBottom: 16,
-  },
-  kicker: {
-    fontSize: 8.5,
-    lineHeight: 1.4,
-    letterSpacing: 2,
-    color: ACCENT,
-    marginBottom: 6,
-  },
-  name: {
-    fontSize: 24,
-    lineHeight: 1.4,
-    fontWeight: 700,
-    marginBottom: 8,
-  },
-  metaLine: {
-    fontSize: 9.5,
-    lineHeight: 1.5,
-    color: NEUTRAL_700,
-    marginBottom: 5,
-  },
-  linksLine: {
-    fontSize: 9,
-    lineHeight: 1.5,
-    color: TEXT,
-    flexDirection: "row",
-    flexWrap: "wrap",
-  },
-  linkItem: {
-    marginRight: 12,
-  },
-  section: {
-    marginBottom: 15,
-  },
-  sectionTitle: {
-    fontSize: 12,
-    lineHeight: 1.4,
-    fontWeight: 700,
-    letterSpacing: 1,
-    borderBottom: `1 solid ${DIVIDER}`,
-    paddingBottom: 4,
-    marginBottom: 8,
-  },
-  bodyText: {
-    fontSize: 9.5,
-    lineHeight: 1.8,
-  },
-  careerItem: {
-    marginBottom: 11,
-  },
-  careerTopRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 3,
-  },
-  careerOrg: {
-    fontSize: 12,
-    lineHeight: 1.4,
-    fontWeight: 700,
-  },
-  careerEmployment: {
-    fontSize: 8.5,
-    lineHeight: 1.4,
-    color: NEUTRAL_600,
-    marginLeft: 6,
-  },
-  careerPeriod: {
-    fontSize: 9,
-    lineHeight: 1.4,
-    color: NEUTRAL_700,
-    marginLeft: "auto",
-  },
-  careerTitle: {
-    fontSize: 9.5,
-    lineHeight: 1.5,
-    color: ACCENT,
-    marginBottom: 5,
-  },
-  careerSummary: {
-    fontSize: 9.5,
-    lineHeight: 1.75,
-    marginBottom: 5,
-  },
-  bulletRow: {
-    flexDirection: "row",
-    marginBottom: 2,
-  },
-  bulletMark: {
-    color: ACCENT_LINE,
-    marginRight: 5,
-    fontSize: 9,
-    lineHeight: 1.6,
-  },
-  bulletText: {
-    fontSize: 9,
-    lineHeight: 1.6,
-    flex: 1,
-  },
-  stackLine: {
-    fontSize: 8.5,
-    lineHeight: 1.5,
-    color: NEUTRAL_700,
-    marginTop: 5,
-  },
-  stackLabel: {
-    letterSpacing: 1,
-    color: ACCENT,
-  },
-  skillRow: {
-    flexDirection: "row",
-    borderBottom: `1 solid ${DIVIDER}`,
-    paddingVertical: 4,
-  },
-  skillGroup: {
-    width: 118,
-    fontSize: 9,
-    lineHeight: 1.5,
-    color: NEUTRAL_800,
-  },
-  skillItems: {
-    flex: 1,
-    fontSize: 9,
-    lineHeight: 1.5,
-  },
-  plainRow: {
-    flexDirection: "row",
-    fontSize: 9.5,
-    lineHeight: 1.5,
-    marginBottom: 3,
-  },
-  plainLeft: {
-    flex: 1,
-  },
-  plainRight: {
-    color: NEUTRAL_700,
-  },
-  footer: {
-    position: "absolute",
-    bottom: 28,
-    left: 50,
-    right: 50,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    fontSize: 8,
-    lineHeight: 1.4,
-    color: NEUTRAL_600,
-    borderTop: `1 solid ${DIVIDER}`,
-    paddingTop: 6,
-  },
-  end: {
-    textAlign: "right",
-    fontSize: 9.5,
-    lineHeight: 1.4,
-    color: NEUTRAL_700,
-    letterSpacing: 1,
-    marginTop: 14,
-  },
+const s = StyleSheet.create({
+  page: { fontFamily: "M PLUS 1p", fontSize: 9.5, lineHeight: 1.7, color: NAVY, padding: "0 0 52" },
+  band: { backgroundColor: BLUE, color: "#FFFFFF", padding: "30 44 24", marginBottom: 20, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
+  logo: { fontSize: 44, fontWeight: 700, lineHeight: 1, letterSpacing: -2 },
+  logoE: { color: LIME },
+  kicker: { fontSize: 9, letterSpacing: 2, color: LIME, marginBottom: 4 },
+  name: { fontSize: 22, fontWeight: 700, lineHeight: 1.3 },
+  meta: { fontSize: 9, lineHeight: 1.5, marginTop: 4 },
+  links: { flexDirection: "row", flexWrap: "wrap", fontSize: 8.5, marginTop: 6 },
+  linkItem: { marginRight: 10 },
+  body: { padding: "0 44" },
+  section: { marginBottom: 16 },
+  h: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
+  hBar: { width: 10, height: 10, borderRadius: 5, backgroundColor: LIME, borderWidth: 1.5, borderColor: NAVY, marginRight: 7 },
+  hText: { fontSize: 13, fontWeight: 700, color: BLUE, lineHeight: 1.3 },
+  text: { fontSize: 9.5, lineHeight: 1.8 },
+  job: { marginBottom: 11, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: MIST },
+  jobNow: { borderLeftColor: LIME },
+  jobTop: { flexDirection: "row", alignItems: "baseline", marginBottom: 2 },
+  org: { fontSize: 12, fontWeight: 700, lineHeight: 1.4 },
+  emp: { fontSize: 8.5, color: MUTED, marginLeft: 6 },
+  period: { fontSize: 9, color: MUTED, marginLeft: "auto" },
+  title: { fontSize: 9.5, color: BLUE, fontWeight: 700, marginBottom: 4 },
+  bullet: { flexDirection: "row", marginBottom: 1.5 },
+  dot: { color: BLUE, marginRight: 5, fontSize: 9 },
+  bulletText: { fontSize: 9, lineHeight: 1.6, flex: 1 },
+  stack: { fontSize: 8.5, color: MUTED, marginTop: 4 },
+  row: { flexDirection: "row", paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: MIST },
+  rowLabel: { width: 90, fontSize: 9, color: MUTED },
+  rowValue: { flex: 1, fontSize: 9 },
+  plain: { flexDirection: "row", fontSize: 9.5, marginBottom: 3 },
+  plainRight: { marginLeft: "auto", color: MUTED },
+  footer: { position: "absolute", bottom: 22, left: 44, right: 44, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: MUTED, borderTopWidth: 1, borderTopColor: MIST, paddingTop: 6 },
 });
 
-/** "YYYY-MM" -> "YYYY年M月" */
-function ymJa(s: string | null | undefined): string {
-  if (!s) return "";
-  const [y, m] = s.split("-");
-  return `${y}年${Number(m)}月`;
+const T = {
+  doc: { ja: "職務経歴書", en: "Résumé" },
+  summary: { ja: "職務要約", en: "Summary" },
+  career: { ja: "職務経歴", en: "Experience" },
+  skills: { ja: "使ってきた技術", en: "Tech I've used" },
+  education: { ja: "学歴", en: "Education" },
+  certs: { ja: "資格", en: "Certifications" },
+  now: { ja: "現在", en: "Present" },
+  ft: { ja: "正社員", en: "Full-time" },
+  contract: { ja: "業務委託", en: "Contract" },
+  stack: { ja: "技術環境", en: "Stack" },
+  updated: { ja: "更新", en: "Updated" },
+};
+
+function H({ children }: { children: string }) {
+  return (
+    <View style={s.h}>
+      <View style={s.hBar} />
+      <Text style={s.hText}>{children}</Text>
+    </View>
+  );
 }
 
-function ResumeDocument() {
-  const lang = "ja" as const;
-  const p = (v: Parameters<typeof pick>[0]) => pick(v, lang);
-  const { meta } = profile;
-  const docName = `${p(meta.name)}（${meta.nameRoman}）`;
+function ResumeDocument({ lang }: { lang: Lang }) {
+  const p = (v: L) => pick(v, lang);
+  const ym = (v: string | null) => {
+    if (!v) return p(T.now);
+    const [y, m] = v.split("-");
+    return lang === "ja" ? `${y}年${Number(m)}月` : `${m}/${y}`;
+  };
   const now = new Date();
-  const today = `${now.getFullYear()}年${now.getMonth() + 1}月`;
-
+  const today = lang === "ja" ? `${now.getFullYear()}年${now.getMonth() + 1}月` : now.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   return (
-    <Document
-      title={`職務経歴書_${meta.name.ja}`}
-      author={meta.name.ja}
-      subject="職務経歴書"
-    >
-      <Page size="A4" style={styles.page} wrap>
-        <View style={styles.header}>
-          <Text style={styles.kicker}>職務経歴書</Text>
-          <Text style={styles.name}>{docName}</Text>
-          <Text style={styles.metaLine}>
-            {p(meta.role)} ／ {p(meta.location)} ／ 更新 {today}
+    <Document title={`${p(T.doc)}_${pick(profile.name, "ja")}`} author={pick(profile.name, "ja")} subject={p(T.doc)}>
+      <Page size="A4" style={s.page} wrap>
+        <View style={s.band} fixed={false}>
+          <View>
+            <Text style={s.kicker}>{p(T.doc).toUpperCase()}</Text>
+            <Text style={s.name}>
+              {p(profile.name)}　{lang === "ja" ? profile.nameRoman : pick(profile.name, "ja")}
+            </Text>
+            <Text style={s.meta}>
+              {p(profile.role)} ／ {p(profile.location)} ／ {p(T.updated)} {today}
+            </Text>
+            <View style={s.links}>
+              {links.map((l) => (
+                <Text key={l.url} style={s.linkItem}>
+                  {l.label} {l.handle}
+                </Text>
+              ))}
+            </View>
+          </View>
+          <Text style={s.logo}>
+            t<Text style={s.logoE}>e</Text>z
           </Text>
-          <View style={styles.linksLine}>
-            {meta.links.map((l) => (
-              <Text key={l.url} style={styles.linkItem}>
-                {l.label} · {l.handle}
-              </Text>
+        </View>
+
+        <View style={s.body}>
+          <View style={s.section}>
+            <H>{p(T.summary)}</H>
+            <Text style={s.text}>{lang === "ja" ? zw(p(profile.summary)) : p(profile.summary)}</Text>
+          </View>
+
+          <View style={s.section}>
+            <H>{p(T.career)}</H>
+            {career.map((j) => (
+              <View key={j.org} style={j.to === null ? [s.job, s.jobNow] : s.job} wrap={false}>
+                <View style={s.jobTop}>
+                  <Text style={s.org}>{p(j.orgFull)}</Text>
+                  <Text style={s.emp}>{p(j.employment === "ft" ? T.ft : T.contract)}</Text>
+                  <Text style={s.period}>
+                    {ym(j.from)} – {ym(j.to)}
+                  </Text>
+                </View>
+                <Text style={s.title}>{p(j.title)}</Text>
+                <Text style={[s.text, { marginBottom: 3 }]}>{lang === "ja" ? zw(p(j.about)) : p(j.about)}</Text>
+                {j.did.map((d, i) => (
+                  <View key={i} style={s.bullet}>
+                    <Text style={s.dot}>●</Text>
+                    <Text style={s.bulletText}>{lang === "ja" ? zw(p(d)) : p(d)}</Text>
+                  </View>
+                ))}
+                {j.stack.length > 0 && (
+                  <Text style={s.stack}>
+                    {p(T.stack)}　{j.stack.join(" / ")}
+                  </Text>
+                )}
+              </View>
+            ))}
+          </View>
+
+          <View style={s.section} wrap={false}>
+            <H>{p(T.skills)}</H>
+            {techGroups.map((g, i) => (
+              <View key={i} style={s.row}>
+                <Text style={s.rowLabel}>{p(g.name)}</Text>
+                <Text style={s.rowValue}>{g.items.join(lang === "ja" ? "、" : ", ")}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={s.section} wrap={false}>
+            <H>{p(T.education)}</H>
+            {education.map((e, i) => (
+              <View key={i} style={s.plain}>
+                <Text>{p(e.school)}</Text>
+                <Text style={s.plainRight}>
+                  {ym(e.from)} – {ym(e.to)}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View wrap={false}>
+            <H>{p(T.certs)}</H>
+            {certifications.map((c, i) => (
+              <View key={i} style={s.plain}>
+                <Text>{p(c.name)}</Text>
+                <Text style={s.plainRight}>{ym(c.date)}</Text>
+              </View>
             ))}
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>職務要約</Text>
-          <Text style={styles.bodyText}>{zw(p(meta.summary))}</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>職務経歴</Text>
-          {profile.career.map((c, i) => {
-            const stackLine = (c.stack || []).join(" / ");
-            return (
-              <View key={i} style={styles.careerItem} wrap={false}>
-                <View style={styles.careerTopRow}>
-                  <Text style={styles.careerOrg}>{p(c.org)}</Text>
-                  <Text style={styles.careerEmployment}>（{p(c.employment)}）</Text>
-                  <Text style={styles.careerPeriod}>
-                    {ymJa(c.from)} 〜 {c.to ? ymJa(c.to) : "現在"}
-                  </Text>
-                </View>
-                <Text style={styles.careerTitle}>{p(c.title)}</Text>
-                <Text style={styles.careerSummary}>{zw(p(c.summary))}</Text>
-                {c.bullets.map((b, bi) => (
-                  <View key={bi} style={styles.bulletRow}>
-                    <Text style={styles.bulletMark}>—</Text>
-                    <Text style={styles.bulletText}>{zw(p(b))}</Text>
-                  </View>
-                ))}
-                {stackLine && (
-                  <Text style={styles.stackLine}>
-                    <Text style={styles.stackLabel}>技術環境</Text>　{stackLine}
-                  </Text>
-                )}
-              </View>
-            );
-          })}
-        </View>
-
-        <View style={styles.section} wrap={false}>
-          <Text style={styles.sectionTitle}>保有スキル</Text>
-          {profile.skills.map((g, i) => (
-            <View key={i} style={styles.skillRow}>
-              <Text style={styles.skillGroup}>{p(g.group)}</Text>
-              <Text style={styles.skillItems}>{g.items.join("、")}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.section} wrap={false}>
-          <Text style={styles.sectionTitle}>学歴</Text>
-          {profile.education.map((e, i) => (
-            <View key={i} style={styles.plainRow}>
-              <Text style={styles.plainLeft}>{p(e.school)}</Text>
-              <Text style={styles.plainRight}>
-                {ymJa(e.from)} 〜 {ymJa(e.to)}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View wrap={false}>
-          <Text style={styles.sectionTitle}>資格</Text>
-          {profile.certifications.map((c, i) => (
-            <View key={i} style={styles.plainRow}>
-              <Text style={styles.plainLeft}>{p(c.name)}</Text>
-              <Text style={styles.plainRight}>{ymJa(c.date)}</Text>
-            </View>
-          ))}
-          <Text style={styles.end}>以上</Text>
-        </View>
-
-        <View style={styles.footer} fixed>
-          <Text>{docName}</Text>
-          <Text render={({ pageNumber, totalPages }) => `職務経歴書 · ${today} · ${pageNumber} / ${totalPages}`} />
+        <View style={s.footer} fixed>
+          <Text>
+            {p(profile.name)} · tez
+          </Text>
+          <Text render={({ pageNumber, totalPages }) => `${p(T.doc)} · ${today} · ${pageNumber} / ${totalPages}`} />
         </View>
       </Page>
     </Document>
   );
 }
 
-export async function GET() {
-  const buffer = await renderToBuffer(<ResumeDocument />);
-  const filenameAscii = "resume.pdf";
-  const filenameUtf8 = encodeURIComponent(
-    `職務経歴書_${profile.meta.name.ja}_${profile.now.updated.replace("-", "")}.pdf`,
-  );
-
+export async function GET(request: Request) {
+  const lang: Lang = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "ja";
+  const buffer = await renderToBuffer(<ResumeDocument lang={lang} />);
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const name = lang === "ja" ? `職務経歴書_${pick(profile.name, "ja")}_${stamp}.pdf` : `Resume_Tomoki_Miyazawa_${stamp}.pdf`;
   return new Response(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${filenameAscii}"; filename*=UTF-8''${filenameUtf8}`,
+      "Content-Disposition": `inline; filename="resume.pdf"; filename*=UTF-8''${encodeURIComponent(name)}`,
       "Cache-Control": "public, max-age=0, must-revalidate",
     },
   });
