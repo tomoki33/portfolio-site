@@ -7,10 +7,10 @@ import { HEADER_OFFSET, prefersReducedMotion } from "./motion";
 
 const NAV = [
   { id: "career", key: "career" },
-  { id: "tech", key: "tech", long: true },
+  { id: "tech", key: "tech" },
   { id: "output", key: "output" },
   { id: "story", key: "story" },
-  { id: "books", key: "books", long: true },
+  { id: "books", key: "books" },
   { id: "hobby", key: "hobby" },
 ] as const;
 
@@ -58,12 +58,14 @@ export default function Header() {
       <a href="#top" className="logo" aria-label={t(ui.toTop)} onClick={go("top")}>
         t<span ref={eRef} className="logo-e">e</span>z
       </a>
-      <nav className="nav">
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`} className={"long" in n ? "nav-long" : undefined} onClick={go(n.id)}>
-            {t(ui.nav[n.key])}
-          </a>
-        ))}
+      <div className="hdr-right">
+        <nav className="nav">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} onClick={go(n.id)}>
+              {t(ui.nav[n.key])}
+            </a>
+          ))}
+        </nav>
         <div className="lang" role="group" aria-label={t(ui.langSwitch)}>
           {(["ja", "en"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
@@ -71,7 +73,7 @@ export default function Header() {
             </button>
           ))}
         </div>
-      </nav>
+      </div>
     </header>
   );
 }
