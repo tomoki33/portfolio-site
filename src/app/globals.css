@@ -1526,10 +1526,6 @@ section[id] {
     justify-content: center;
     gap: 22px 28px;
   }
-  .big-links > :last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
   .big-link {
     font-size: 20px;
   }

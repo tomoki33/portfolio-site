@@ -20,7 +20,7 @@ npm run dev   # http://localhost:3000
 | 生い立ち | `src/content/story.ts` |
 | 趣味 | `src/content/hobbies.ts` |
 | 旅行（国・都道府県） | `src/content/travel.ts` |
-| 名前・リンク・学歴・資格 | `src/content/profile.ts` |
+| 名前・リンク | `src/content/profile.ts` |
 
 ### アウトプット
 
@@ -35,7 +35,6 @@ Zenn に繋がらない環境で動かすときは、API の JSON を保存し�
 ## 機能
 
 - 日本語 / English 切り替え（ヘッダー右上。選択は cookie `lang` に保存）
-- 履歴書 PDF: `/api/resume`（`?lang=en` で英語版）。内容は `src/content/` から生成
 - 旧ページ（`/career` `/works` `/writing` `/reading` `/interests` `/contact` など）はトップの該当セクションへリダイレクト
 - `prefers-reduced-motion` のときはアニメーションを止めます
 
