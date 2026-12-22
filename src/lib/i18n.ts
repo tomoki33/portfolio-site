@@ -76,7 +76,6 @@ export const ui = {
     notVisited: { ja: "まだ行っていません。行ったら、ここにエピソードを書きます。", en: "Not yet. When I go, the story goes here." },
     jpHint: { ja: "タイルを押すと、e がそこへ跳んでいきます。", en: "Click a tile and e hops there." },
   },
-  links: { resume: { ja: "履歴書 (PDF)", en: "Résumé (PDF)" } },
 } as const;
 
 export function fill(template: string, vars: Record<string, string | number>): string {

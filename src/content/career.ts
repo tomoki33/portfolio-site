@@ -7,7 +7,6 @@ import type { L } from "@/lib/i18n";
 
 export interface Job {
   org: string;
-  orgFull: L;
   employment: "ft" | "contract";
   role: L;
   title: L;
@@ -21,7 +20,6 @@ export interface Job {
 export const career: Job[] = [
   {
     org: "Japan Digital Design",
-    orgFull: { ja: "Japan Digital Design 株式会社", en: "Japan Digital Design, Inc." },
     employment: "ft",
     role: { ja: "フルスタック、銀行向け業務ツール", en: "Full-stack, trading tools for banking" },
     title: { ja: "Software Developer / フルスタックエンジニア", en: "Software Developer / Full-stack Engineer" },
@@ -44,7 +42,6 @@ export const career: Job[] = [
   },
   {
     org: "AlphaVision",
-    orgFull: { ja: "株式会社 AlphaVision", en: "AlphaVision, Inc." },
     employment: "contract",
     role: { ja: "フルスタック、AI Agent プロダクト立ち上げ", en: "Full-stack, launching an AI agent product" },
     title: { ja: "Software Developer / フルスタックエンジニア（AI Agent プロジェクト）", en: "Software Developer / Full-stack Engineer (AI Agent project)" },
@@ -64,7 +61,6 @@ export const career: Job[] = [
   },
   {
     org: "DMM 生成AI CAMP",
-    orgFull: { ja: "DMM 生成 AI CAMP", en: "DMM Generative AI CAMP" },
     employment: "contract",
     role: { ja: "メンター、AI エンジニア講座", en: "Mentor, AI engineering course" },
     title: { ja: "AI エンジニア カリキュラムメンター", en: "AI Engineering Curriculum Mentor" },
@@ -83,7 +79,6 @@ export const career: Job[] = [
   },
   {
     org: "Ambient Lab",
-    orgFull: { ja: "Ambient Lab 株式会社", en: "Ambient Lab, Inc." },
     employment: "contract",
     role: { ja: "フルスタック、人事管理システム", en: "Full-stack, HR management system" },
     title: { ja: "Software Developer / フルスタックエンジニア", en: "Software Developer / Full-stack Engineer" },
@@ -102,7 +97,6 @@ export const career: Job[] = [
   },
   {
     org: "AIFUL",
-    orgFull: { ja: "アイフル株式会社", en: "Aiful Corporation" },
     employment: "ft",
     role: { ja: "フルスタック、社内 RAG チャットの技術リード", en: "Full-stack, tech lead on an internal RAG chat" },
     title: { ja: "Software Developer / フルスタックエンジニア", en: "Software Developer / Full-stack Engineer" },
@@ -123,7 +117,6 @@ export const career: Job[] = [
   },
   {
     org: "NRI",
-    orgFull: { ja: "株式会社野村総合研究所（NRI）", en: "Nomura Research Institute (NRI)" },
     employment: "contract",
     role: { ja: "サポートエンジニア、PM・設計レビュー支援", en: "Support engineer, PM and design reviews" },
     title: { ja: "サポートエンジニア", en: "Support Engineer" },
@@ -142,7 +135,6 @@ export const career: Job[] = [
   },
   {
     org: "Nomura Securities",
-    orgFull: { ja: "野村證券株式会社", en: "Nomura Securities Co., Ltd." },
     employment: "ft",
     role: { ja: "リテール営業", en: "Retail sales" },
     title: { ja: "リテール営業", en: "Retail Sales" },
