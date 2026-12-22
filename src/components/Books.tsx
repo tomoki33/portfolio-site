@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { books } from "@/content/books";
-import { fill, ui } from "@/lib/i18n";
+import { ui } from "@/lib/i18n";
 import { useLang } from "./lang";
 import { prefersReducedMotion } from "./motion";
 
@@ -44,7 +44,7 @@ export default function Books() {
         </h2>
         <p className="book-now" aria-live="polite">
           <strong>{b.title}</strong>
-          {b.author}、{t(b.genre)}　{fill(t(ui.books.total), { n: ALL.length })}
+          {b.author}、{t(b.genre)}
         </p>
       </div>
       <div className="chips" style={{ padding: "20px var(--pad) 0" }}>

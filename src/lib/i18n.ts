@@ -50,7 +50,6 @@ export const ui = {
   },
   books: {
     title: { ja: "読んだ本", en: "Books I've read" },
-    total: { ja: "ぜんぶで{n}冊", en: "{n} books in all" },
     shelf: { ja: "本棚", en: "Bookshelf" },
   },
   hobby: {
